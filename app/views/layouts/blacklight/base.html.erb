@@ -22,7 +22,7 @@
   </head>
   <body class="<%= render_body_class %>">
   <%= render partial: 'shared/ga_body' %>
-  <div id="banner" class="alert alert-warning hidden"></div>
+  <div id="banner" class="alert alert-warning hidden" role="region" aria-label="Library alert"></div>
   <nav id="skip-link" role="navigation" aria-label="<%= t('blacklight.skip_links.label') %>">
     <% if display_skip_to_search? %>
       <%= link_to t('blacklight.skip_links.search_field'), '#q', class: 'element-invisible element-focusable rounded-bottom py-2 px-3', data: { turbolinks: 'false' } %>
