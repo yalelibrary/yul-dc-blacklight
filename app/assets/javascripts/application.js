@@ -232,10 +232,12 @@ $(document).on('turbolinks:load', function() {
     renderBanner();
 });
 
-// Only accept a strict #RRGGBB hex color; reject anything else so a
-// compromised banner host cannot inject arbitrary CSS values.
+// Only accept #RRGGBB (e.g. "#bd5321") or rgb(r,g,b)
+var HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+var RGB_COLOR = /^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$/;
+
 function sanitizeBannerColor(color) {
-    return /^#[0-9a-fA-F]{6}$/.test(color) ? color : "";
+    return HEX_COLOR.test(color) || RGB_COLOR.test(color) ? color : "";
 }
 
 function isSafeBannerHref(href) {
