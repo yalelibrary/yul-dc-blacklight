@@ -75,8 +75,12 @@ RSpec.describe 'Fulltext display', type: :system, clean: true, js: true, style: 
       click_on 'Show Full Text'
       within('#fulltext-transcription') do
         expect(page).to have_content 'full text public'
-        expect(page).to have_content 'Text Last Updated: 2026-10-15 12:01:01 UTC'
-        expect(page).to have_content 'Text Note: Uncorrected OCR'
+        within('.fulltext-info') do
+          expect(page).to have_css('dt', text: 'Text Last Updated:')
+          expect(page).to have_css('dd', text: '2026-10-15 12:01:01 UTC')
+          expect(page).to have_css('dt', text: 'Text Note:')
+          expect(page).to have_css('dd', text: 'Uncorrected OCR')
+        end
       end
       visit "/catalog/#{public_work[:id]}?child_oid=1014980"
       expect(page).to have_content 'Show Full Text'
