@@ -80,6 +80,11 @@ dd.blacklight-ancestordisplaystrings_tesim.metadata-block__label-value {
   border: none;
 }
 
+// Text Last Updated / Text Note under each child's full text; layout and fonts come from .metadata-block__group
+.fulltext-info {
+  margin: 10px 0 0;
+}
+
 .card {
   border: none;
 }

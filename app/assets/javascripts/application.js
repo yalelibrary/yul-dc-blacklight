@@ -189,11 +189,14 @@ const fulltext = async () => {
     const fulltextTranscriptions = await fetchAndStoreFulltext(child_oids_array)
     child_oids_array.forEach(child_oid => {
         // match text to OID so content fills the correct column
-        let matchingChildText = fulltextTranscriptions['OID' + child_oid];
+        const matchingChild = fulltextTranscriptions['OID' + child_oid] || {};
+        const matchingChildText = matchingChild.body && matchingChild.body.value;
         // if matchingChildText has something in it
         if (matchingChildText) {
             // add span with fulltext content to element with classes .item-page-fulltext-wrapper & .row
-            fulltextTranscriptionHolder.append(`<span class='${pageWidth}'>${matchingChildText}</span>`);
+            const column = $(`<span class='${pageWidth}'>${matchingChildText}</span>`);
+            column.append(sidecarFulltextInfo(matchingChild));
+            fulltextTranscriptionHolder.append(column);
         // matchingChildText is null but we still need a span for proper page layout
         } else {
             fulltextTranscriptionHolder.append(`<span class='${pageWidth}'></span>`);
@@ -201,12 +204,28 @@ const fulltext = async () => {
     })
 }
 
+const sidecarFulltextInfo = (annotation) => {
+    const fields = [
+        ['Text Last Updated:', annotation.textLastUpdated],
+        ['Text Note:', annotation.textNote]
+    ].filter(([, value]) => value);
+    if (!fields.length) return null;
+
+    // same label/value columns as the Description metadata below
+    const list = $("<dl class='metadata-block metadata-block__group fulltext-info'></dl>");
+    fields.forEach(([label, value]) => {
+        list.append($("<dt class='metadata-block__label-key'></dt>").text(label));
+        list.append($("<dd class='metadata-block__label-value'></dd>").text(value));
+    });
+    return list;
+}
+
 // Retrieve and store fulltext content
 const fetchAndStoreFulltext = async (child_oids_array) => {
     let fulltextContent = {child_oids_array: child_oids_array};
     // wait for all child oids to be processed
     await Promise.all(child_oids_array.map(async (child_oid) => {
-        // wait for retrieval of fulltext content
+        // wait for retrieval of fulltext annotation (text plus its Text Last Updated / Text Note)
         const transcription = await getFulltext(child_oid)
         // add key and fulltext content to object
         fulltextContent['OID' + child_oid] = transcription
@@ -225,7 +244,7 @@ const getFulltext = async (child_oid) => {
             child_oid: child_oid
         },
     })
-    return result.body.value
+    return result
 }
 
 $(document).on('turbolinks:load', function() {

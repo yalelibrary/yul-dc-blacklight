@@ -17,7 +17,9 @@ RSpec.describe 'AnnotationsController', type: :request, clean: true, js: true do
     {
       "id": "998833",
       "parent_ssi": "2034600",
-      "child_fulltext_wstsim": ["This is the full text public"]
+      "child_fulltext_wstsim": ["This is the full text public"],
+      "child_fulltext_updated_dtsi": "2026-10-15T12:01:01Z",
+      "child_fulltext_note_ssi": "Uncorrected OCR"
     }
   end
   let(:yale_work) do
@@ -76,6 +78,18 @@ RSpec.describe 'AnnotationsController', type: :request, clean: true, js: true do
         get '/annotation/oid/2034600/canvas/998833/fulltext'
         expect(response).to have_http_status(:success)
         expect(response.body).to include("This is the full text public")
+      end
+      it "returns the child's Text Last Updated and Text Note" do
+        get '/annotation/oid/2034600/canvas/998833/fulltext'
+        json = JSON.parse(response.body)
+        expect(json['textLastUpdated']).to eq '2026-10-15 12:01:01 UTC'
+        expect(json['textNote']).to eq 'Uncorrected OCR'
+      end
+      it 'leaves out Text Last Updated and Text Note when the child has none' do
+        get '/annotation/oid/1618909/canvas/998834/fulltext'
+        json = JSON.parse(response.body)
+        expect(json).not_to have_key('textLastUpdated')
+        expect(json).not_to have_key('textNote')
       end
       it 'returns 404 for a full text annotation on Yale Only parent' do
         get '/annotation/oid/1618909/canvas/998834/fulltext'

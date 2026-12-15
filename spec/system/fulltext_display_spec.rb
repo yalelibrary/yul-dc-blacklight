@@ -18,7 +18,9 @@ RSpec.describe 'Fulltext display', type: :system, clean: true, js: true, style: 
     {
       "id": "1014979",
       "parent_ssi": "2041003",
-      "child_fulltext_wstsim": ["This is the full text public"]
+      "child_fulltext_wstsim": ["This is the full text public"],
+      "child_fulltext_updated_dtsi": "2026-10-15T12:01:01Z",
+      "child_fulltext_note_ssi": "Uncorrected OCR"
     }
   end
   let(:child_work_two) do
@@ -73,12 +75,19 @@ RSpec.describe 'Fulltext display', type: :system, clean: true, js: true, style: 
       click_on 'Show Full Text'
       within('#fulltext-transcription') do
         expect(page).to have_content 'full text public'
+        within('.fulltext-info') do
+          expect(page).to have_css('dt', text: 'Text Last Updated:')
+          expect(page).to have_css('dd', text: '2026-10-15 12:01:01 UTC')
+          expect(page).to have_css('dt', text: 'Text Note:')
+          expect(page).to have_css('dd', text: 'Uncorrected OCR')
+        end
       end
       visit "/catalog/#{public_work[:id]}?child_oid=1014980"
       expect(page).to have_content 'Show Full Text'
       click_on 'Show Full Text'
       within('#fulltext-transcription') do
         expect(page).not_to have_content 'full text public'
+        expect(page).not_to have_content 'Text Last Updated'
         expect(page).to have_content 'some additional'
         expect(page).to have_content 'even more'
       end
