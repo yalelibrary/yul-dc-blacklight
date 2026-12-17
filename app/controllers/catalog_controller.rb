@@ -281,7 +281,7 @@ class CatalogController < ApplicationController
     config.add_show_field 'subjectTopic_ssim', label: 'Subject (Topic)', metadata: 'subjects,_formats,_and_genres', link_to_facet: true, helper_method: :faceted_join_with_br
     config.add_show_field 'subjectHeading_ssim', label: 'Subjects', metadata: 'subjects,_formats,_and_genres', helper_method: :subject_heading_display
     config.add_show_field 'provenanceControlled_ssim', label: 'Special Collections Subject', metadata: 'subjects,_formats,_and_genres', link_to_facet: true,
-                                                         helper_method: :faceted_join_with_br, if: :alma_source?
+                                                       helper_method: :faceted_join_with_br, if: :alma_source?
 
     # Access and Usage Rights Group
     config.add_show_field 'visibility_ssi', label: 'Access', metadata: 'access_and_usage_rights'
