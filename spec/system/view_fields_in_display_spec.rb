@@ -94,7 +94,8 @@ RSpec.feature "View Search Results", type: :system, clean: true, js: false do
       resourceVersionOnline_ssim: ["this is the online resource|http://this/is/the/link"],
       copyDescription_tesim: "First edition, cloth binding",
       acquisitionSource_tesim: "Gift of Jane Doe",
-      bindingInfo_tesim: "Full leather binding with gold lettering"
+      bindingInfo_tesim: "Full leather binding with gold lettering",
+      provenanceControlled_ssim: ["Van Vechten, Carl, 1880-1964 Bookplate.", "Haswell, N.B. Autograph."]
     }
   end
   let(:test_aspace_record) do
@@ -157,7 +158,8 @@ RSpec.feature "View Search Results", type: :system, clean: true, js: false do
                                        'first > second > third > fourth > fifth > sixth > ', 'first > second > third > fourth > fifth > sixth > seventh > '],
       copyDescription_tesim: "This is a copy description for an aspace record",
       acquisitionSource_tesim: "This is an acquisition source for an aspace record",
-      bindingInfo_tesim: "This is binding info for an aspace record"
+      bindingInfo_tesim: "This is binding info for an aspace record",
+      provenanceControlled_ssim: ["This is a special collections subject for an aspace record"]
     }
   end
 
@@ -327,6 +329,10 @@ RSpec.feature "View Search Results", type: :system, clean: true, js: false do
       it 'does not display Binding for non-alma sources' do
         expect(document).not_to have_content('This is binding info for an aspace record')
       end
+      it 'does not display Special Collections Subject for non-alma sources' do
+        expect(document).not_to have_content('Special Collections Subject')
+        expect(document).not_to have_content('This is a special collections subject for an aspace record')
+      end
       it 'displays the Source Title in results' do
         expect(document).to have_content("this is the source title")
       end
@@ -434,6 +440,12 @@ RSpec.feature "View Search Results", type: :system, clean: true, js: false do
       it 'displays Binding' do
         expect(page).to have_content('Binding')
         expect(page).to have_content('Full leather binding with gold lettering')
+      end
+      it 'displays Special Collections Subject directly under Subjects' do
+        expect(page).to have_content('Special Collections Subject')
+        expect(page).to have_link('Van Vechten, Carl, 1880-1964 Bookplate.',
+                                  href: '/catalog?f%5BprovenanceControlled_ssim%5D%5B%5D=Van+Vechten%2C+Carl%2C+1880-1964+Bookplate.')
+        expect(page).to have_link('Haswell, N.B. Autograph.', href: '/catalog?f%5BprovenanceControlled_ssim%5D%5B%5D=Haswell%2C+N.B.+Autograph.')
       end
     end
     context 'with sierra record' do
